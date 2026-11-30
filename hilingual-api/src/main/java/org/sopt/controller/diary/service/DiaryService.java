@@ -8,6 +8,7 @@ import org.sopt.controller.diary.dto.CreateDiaryReq;
 import org.sopt.controller.diary.dto.DiaryRes;
 import org.sopt.controller.diary.exception.DiaryApiErrorCode;
 import org.sopt.controller.diary.exception.DiaryImagePurposeMismatchException;
+import org.sopt.controller.diary.exception.DiaryRecoveryRequiredException;
 import org.sopt.controller.diaryfeedback.service.DiaryFeedbackService;
 import org.sopt.controller.recommend.service.RecommendService;
 import org.sopt.diary.domain.Diary;
@@ -25,6 +26,7 @@ import org.sopt.recoveryticket.domain.RecoveryTicket;
 import org.sopt.recoveryticket.facade.RecoveryTicketFacade;
 import org.sopt.user.domain.User;
 import org.sopt.user.facade.UserFacade;
+import org.sopt.usercalendar.domain.WriteStatus;
 import org.sopt.usercalendar.facade.UserCalendarFacade;
 import org.sopt.userprofile.facade.UserProfileFacade;
 import org.springframework.stereotype.Service;
@@ -99,6 +101,11 @@ public class DiaryService {
         user.updatePrimaryTimezone(userZone);
         diaryFacade.validateNotExists(user, writtenDate);
 
+        // 삭제한 날짜는 기록 살리기로만 작성 가능
+        if (!isRecovery) {
+            validateNotDeletedDate(userId, writtenDate);
+        }
+
         String fileKey = bindDiaryImageIfPresent(userId, writtenDate, imageRef);
 
         var ai = openAiService.getDiaryFeedback(DiaryFeedbackPrompt.PROMPT, originalText);
@@ -116,6 +123,12 @@ public class DiaryService {
         saveRecommends(diary, ai.phraseList());
 
         return diary;
+    }
+
+    private void validateNotDeletedDate(final Long userId, final LocalDate writtenDate) {
+        if (userCalendarFacade.getStatusByUserIdAndDate(userId, writtenDate) == WriteStatus.DELETED) {
+            throw new DiaryRecoveryRequiredException(DiaryApiErrorCode.RECOVERY_REQUIRED);
+        }
     }
 
     private String bindDiaryImageIfPresent(Long userId, LocalDate writtenDate, CreateDiaryReq.ImageRef imageRef) {
