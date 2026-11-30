@@ -69,6 +69,14 @@ public class DiaryFacade {
         return diarySaver.save(user, originalText, rewriteText, imageUrl, writtenDate, userZone, isRecovery);
     }
 
+    /*
+     * Remover
+     */
+    @Transactional
+    public void deleteDiary(final long diaryId) {
+        Diary diary = diaryRetriever.findById(diaryId);
+        diaryRemover.delete(diary);
+    }
 
     public void deleteAllByUserId(final long userId) {
         diaryRemover.deleteAllByUserId(userId);
