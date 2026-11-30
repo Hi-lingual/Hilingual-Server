@@ -183,4 +183,14 @@ public class DiaryService {
     public void markAdWatched(final Long userId, final Long diaryId) {
         diaryFacade.markAdWatched(userId, diaryId);
     }
+
+    // 일기 삭제
+    @Transactional
+    public void deleteDiary(final Long userId, final Long diaryId) {
+        diaryFacade.validateDiaryOwnership(userId, diaryId);
+
+        // 공감은 bulk 삭제 (cascade로 지우면 공감 수만큼 DELETE 쿼리 발생)
+        likedDiaryFacade.unlikeAllOfDiary(diaryId);
+        diaryFacade.deleteDiary(diaryId);
+    }
 }

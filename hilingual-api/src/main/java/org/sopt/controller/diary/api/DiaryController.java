@@ -86,4 +86,14 @@ public class DiaryController {
         return ResponseEntity.ok().build();
     }
 
+    // 일기 삭제 API
+    @DeleteMapping("/{diaryId}")
+    public ResponseEntity<Void> deleteDiary(
+            @UserId Long userId,
+            @PathVariable("diaryId") @NotNull @Min(1) Long diaryId
+    ){
+        diaryService.deleteDiary(userId, diaryId);
+        return ResponseEntity.ok().build();
+    }
+
 }
