@@ -56,6 +56,20 @@ public interface FeedAlarmRepository extends JpaRepository<FeedAlarm, Long> {
             @Param("threshold") LocalDateTime threshold
     );
 
+    // 특정 일기의 공감 알림 삭제
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+          delete from FeedAlarm a
+          where a.user.id  = :userId
+            and a.type     = :type
+            and a.targetId = :targetId
+      """)
+    void deleteAllByUserIdAndTypeAndTargetId(
+            @Param("userId") Long userId,
+            @Param("type") FeedAlarmType type,
+            @Param("targetId") Long targetId
+    );
+
     void deleteAllByUserId(Long userId);
 
 }
