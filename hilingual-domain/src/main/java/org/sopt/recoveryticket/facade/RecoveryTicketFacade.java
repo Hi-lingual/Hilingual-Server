@@ -5,6 +5,7 @@ import org.sopt.recoveryticket.domain.RecoveryTicket;
 import org.sopt.recoveryticket.exception.RecoveryTicketCoreErrorCode;
 import org.sopt.recoveryticket.exception.RecoveryTicketNotFoundException;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 
@@ -13,6 +14,7 @@ import java.time.LocalDate;
 public class RecoveryTicketFacade {
     private final RecoveryTicketRetriever recoveryTicketRetriever;
     private final RecoveryTicketSaver recoveryTicketSaver;
+    private final RecoveryTicketRemover recoveryTicketRemover;
 
     public RecoveryTicket getValidTicket(final Long userId, final LocalDate writtenDate) {
         return recoveryTicketRetriever.findValidTicket(userId, writtenDate)
@@ -25,5 +27,10 @@ public class RecoveryTicketFacade {
 
     public RecoveryTicket save(final RecoveryTicket ticket) {
         return recoveryTicketSaver.save(ticket);
+    }
+
+    @Transactional
+    public void deleteUsedTicket(final Long userId, final LocalDate writtenDate) {
+        recoveryTicketRemover.deleteUsedTicket(userId, writtenDate);
     }
 }
