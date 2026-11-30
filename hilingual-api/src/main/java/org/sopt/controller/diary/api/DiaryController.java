@@ -90,9 +90,10 @@ public class DiaryController {
     @DeleteMapping("/{diaryId}")
     public ResponseEntity<Void> deleteDiary(
             @UserId Long userId,
+            @UserTimezone UserZone userZone,
             @PathVariable("diaryId") @NotNull @Min(1) Long diaryId
     ){
-        diaryService.deleteDiary(userId, diaryId);
+        diaryService.deleteDiary(userId, diaryId, userZone.zoneId());
         return ResponseEntity.ok().build();
     }
 
