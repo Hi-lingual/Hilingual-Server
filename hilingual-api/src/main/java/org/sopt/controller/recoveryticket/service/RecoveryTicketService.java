@@ -11,6 +11,8 @@ import org.sopt.recoveryticket.domain.RecoveryTicket;
 import org.sopt.recoveryticket.facade.RecoveryTicketFacade;
 import org.sopt.user.domain.User;
 import org.sopt.user.facade.UserFacade;
+import org.sopt.usercalendar.domain.WriteStatus;
+import org.sopt.usercalendar.facade.UserCalendarFacade;
 import org.sopt.userprofile.domain.UserProfile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +27,7 @@ public class RecoveryTicketService {
     private final UserFacade userFacade;
     private final DiaryFacade diaryFacade;
     private final RecoveryTicketFacade recoveryTicketFacade;
+    private final UserCalendarFacade userCalendarFacade;
 
     @Transactional
     public RecoveryTicketUsedRes issueRecoveryTicket(
@@ -34,10 +37,9 @@ public class RecoveryTicketService {
     ) {
         LocalDate targetDate = LocalDate.parse(userTargetDate);
         LocalDate today = LocalDate.now(userZone);
-        LocalDate yesterday = today.minusDays(1);
 
-        // 미래이거나 오늘 날짜는 복구 불가 (과거 날짜만 가능)
-        if (!targetDate.isBefore(yesterday)) {
+        // 일반 작성이 가능한 날짜이거나 미래 날짜인 경우 복구 불가
+        if (!isRecoverableDate(userId, targetDate, today)) {
             throw new InvalidRecoveryTargetDateException(RecoveryTicketApiErrorCode.INVALID_TARGET_DATE);
         }
 
@@ -68,6 +70,19 @@ public class RecoveryTicketService {
                 targetDate.toString(),
                 Long.valueOf(profile.getRecoveryChanceCount()) // Integer to Long 형변환
         );
+    }
+
+    // 그제 이전 날짜이거나, 오늘/어제 중 일기를 삭제한 날짜인 경우에만 복구 가능
+    private boolean isRecoverableDate(final Long userId, final LocalDate targetDate, final LocalDate today) {
+        if (targetDate.isAfter(today)) {
+            return false;
+        }
+
+        if (targetDate.isBefore(today.minusDays(1))) {
+            return true;
+        }
+
+        return userCalendarFacade.getStatusByUserIdAndDate(userId, targetDate) == WriteStatus.DELETED;
     }
 
 }

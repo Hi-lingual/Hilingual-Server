@@ -8,6 +8,7 @@ import org.sopt.controller.diary.dto.CreateDiaryReq;
 import org.sopt.controller.diary.dto.DiaryRes;
 import org.sopt.controller.diary.exception.DiaryApiErrorCode;
 import org.sopt.controller.diary.exception.DiaryImagePurposeMismatchException;
+import org.sopt.controller.diary.exception.DiaryRecoveryRequiredException;
 import org.sopt.controller.diaryfeedback.service.DiaryFeedbackService;
 import org.sopt.controller.recommend.service.RecommendService;
 import org.sopt.diary.domain.Diary;
@@ -16,6 +17,7 @@ import org.sopt.diaryfeedback.diff.dto.DiaryDetailsRes;
 import org.sopt.diaryfeedback.diff.prompt.DiaryFeedbackPrompt;
 import org.sopt.diaryfeedback.diff.service.DiaryDiffService;
 import org.sopt.diaryfeedback.domain.DiaryFeedback;
+import org.sopt.feedalarm.facade.FeedAlarmFacade;
 import org.sopt.likeddiary.facade.LikedDiaryFacade;
 import org.sopt.openai.OpenAIService;
 import org.sopt.openai.dto.res.GptFeedbackResponse;
@@ -24,9 +26,13 @@ import org.sopt.recoveryticket.domain.RecoveryTicket;
 import org.sopt.recoveryticket.facade.RecoveryTicketFacade;
 import org.sopt.user.domain.User;
 import org.sopt.user.facade.UserFacade;
+import org.sopt.usercalendar.domain.WriteStatus;
+import org.sopt.usercalendar.facade.UserCalendarFacade;
 import org.sopt.userprofile.facade.UserProfileFacade;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -47,6 +53,8 @@ public class DiaryService {
     private final DiaryDiffService diaryDiffService;
     private final RecoveryTicketFacade recoveryTicketFacade;
     private final UserProfileFacade userProfileFacade;
+    private final UserCalendarFacade userCalendarFacade;
+    private final FeedAlarmFacade feedAlarmFacade;
 
     private final S3Service s3Service;
 
@@ -93,6 +101,11 @@ public class DiaryService {
         user.updatePrimaryTimezone(userZone);
         diaryFacade.validateNotExists(user, writtenDate);
 
+        // 삭제한 날짜는 기록 살리기로만 작성 가능
+        if (!isRecovery) {
+            validateNotDeletedDate(userId, writtenDate);
+        }
+
         String fileKey = bindDiaryImageIfPresent(userId, writtenDate, imageRef);
 
         var ai = openAiService.getDiaryFeedback(DiaryFeedbackPrompt.PROMPT, originalText);
@@ -110,6 +123,12 @@ public class DiaryService {
         saveRecommends(diary, ai.phraseList());
 
         return diary;
+    }
+
+    private void validateNotDeletedDate(final Long userId, final LocalDate writtenDate) {
+        if (userCalendarFacade.getStatusByUserIdAndDate(userId, writtenDate) == WriteStatus.DELETED) {
+            throw new DiaryRecoveryRequiredException(DiaryApiErrorCode.RECOVERY_REQUIRED);
+        }
     }
 
     private String bindDiaryImageIfPresent(Long userId, LocalDate writtenDate, CreateDiaryReq.ImageRef imageRef) {
@@ -182,5 +201,45 @@ public class DiaryService {
     @Transactional
     public void markAdWatched(final Long userId, final Long diaryId) {
         diaryFacade.markAdWatched(userId, diaryId);
+    }
+
+    // 일기 삭제
+    @Transactional
+    public void deleteDiary(final Long userId, final Long diaryId, final ZoneId userZone) {
+        diaryFacade.validateDiaryOwnership(userId, diaryId);
+
+        // 아래 bulk 쿼리가 영속성 컨텍스트를 비우므로 필요한 값을 먼저 보관
+        Diary diary = diaryFacade.getDiaryById(diaryId);
+        LocalDate writtenDate = diary.getWrittenDate();
+        String imageKey = diary.getImageUrl();
+
+        // 공감, 공감 알림, 일기 삭제
+        likedDiaryFacade.unlikeAllOfDiary(diaryId);
+        feedAlarmFacade.deleteLikeDiaryAlarms(userId, diaryId);
+        diaryFacade.deleteDiary(diaryId);
+
+        // 재발급 시 유니크 제약 충돌 방지 (횟수 환급 없음)
+        recoveryTicketFacade.deleteUsedTicket(userId, writtenDate);
+
+        // 캘린더 상태를 기준으로 재계산하므로 markDeleted 이후 호출
+        userCalendarFacade.markDeleted(userId, writtenDate);
+        userProfileFacade.syncStreak(userId, userZone);
+
+        deleteImageAfterCommit(imageKey);
+    }
+
+    private void deleteImageAfterCommit(final String imageKey) {
+        if (imageKey == null || imageKey.isBlank()) return;
+
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                try {
+                    s3Service.deleteObject(imageKey);
+                } catch (RuntimeException e) {
+                    log.error("일기 이미지 삭제 실패 imageKey={}", imageKey, e);
+                }
+            }
+        });
     }
 }

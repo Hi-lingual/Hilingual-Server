@@ -37,5 +37,8 @@ public interface RecoveryTicketRepository extends JpaRepository<RecoveryTicket, 
     );
 
     boolean existsByUserIdAndWrittenDateAndIsUsedFalse(Long userId, LocalDate writtenDate);
+
+    // 특정 날짜의 사용된 티켓 삭제
+    void deleteByUserIdAndWrittenDateAndIsUsedTrue(Long userId, LocalDate writtenDate);
 }
 

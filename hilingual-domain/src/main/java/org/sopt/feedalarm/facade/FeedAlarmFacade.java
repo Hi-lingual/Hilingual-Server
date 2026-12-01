@@ -86,6 +86,11 @@ public class FeedAlarmFacade {
         }
     }
 
+    @Transactional
+    public void deleteLikeDiaryAlarms(final Long userId, final Long diaryId) {
+        feedAlarmRemover.deleteLikeDiaryAlarms(userId, diaryId);
+    }
+
     public void deleteAllByUserId(final long userId) {
         feedAlarmRemover.deleteAllByUserId(userId);
     }
