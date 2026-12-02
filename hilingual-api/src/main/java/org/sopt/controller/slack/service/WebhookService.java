@@ -27,7 +27,6 @@ public class WebhookService {
 
     private static final String OS_IOS = "iOS";
     private static final String OS_ANDROID = "ANDROID";
-    private static final String OS_ANDROID_ESTIMATED = "ANDROID(추정)";
     private static final String OS_UNKNOWN = "알 수 없음";
 
     @Value("${slack.webhook.url}")
@@ -66,13 +65,17 @@ public class WebhookService {
         };
     }
 
-    // osType이 없는 경우: 애플 로그인은 iOS 전용, 현재 안드로이드는 로그인 요청에 osType 미전송
+    // osType이 없는 경우
+    // - APPLE: 애플 로그인은 iOS 전용
+    // - GOOGLE: 안드로이드는 로그인 요청에 osType을 보내지 않음(디바이스 API로 이전, Soft Migration)
+    //   iOS는 로그인 요청에 osType을 보내므로 null이면 안드로이드로 판단
+    //   iOS가 로그인 요청에서 osType을 제거하면 재검토 필요
     private String estimateOsByProvider(String provider) {
         if ("APPLE".equals(provider)) {
             return OS_IOS;
         }
         if ("GOOGLE".equals(provider)) {
-            return OS_ANDROID_ESTIMATED;
+            return OS_ANDROID;
         }
         return OS_UNKNOWN;
     }
