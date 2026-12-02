@@ -38,6 +38,8 @@ public class DeviceFacade {
             Device existingDevice = optionalDevice.get();
             existingDevice.updateDeviceInfo(
                     timezone,
+                    deviceInfo.deviceType(),
+                    deviceInfo.osType(),
                     deviceInfo.osVersion(),
                     deviceInfo.appVersion()
             );
