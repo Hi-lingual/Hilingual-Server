@@ -2,6 +2,7 @@ package org.sopt.jwt.auth.authentication;
 
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.MDC;
 import org.sopt.jwt.support.AuthConstants;
 import org.sopt.type.UserRole;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -39,5 +40,6 @@ public class UserAuthenticationFactory {
         UserAuthentication auth = UserAuthentication.create(userId, role);
         auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
         SecurityContextHolder.getContext().setAuthentication(auth);
+        MDC.put(AuthConstants.MDC_USER_ID, String.valueOf(userId));
     }
 }

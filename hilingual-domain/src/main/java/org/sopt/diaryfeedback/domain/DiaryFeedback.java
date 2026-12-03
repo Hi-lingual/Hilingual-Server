@@ -24,13 +24,13 @@ public class DiaryFeedback extends BaseTimeEntity {
     @JoinColumn(name = DiaryFeedbackTableConstants.COLUMN_DIARY_ID, nullable = false)
     private Diary diary;
 
-    @Column(name = DiaryFeedbackTableConstants.COLUMN_ORIGIN_PHRASE)
+    @Column(name = DiaryFeedbackTableConstants.COLUMN_ORIGIN_PHRASE, length = 500)
     private String originPhrase;
 
-    @Column(name = DiaryFeedbackTableConstants.COLUMN_REWRITE_PHRASE, nullable = false)
+    @Column(name = DiaryFeedbackTableConstants.COLUMN_REWRITE_PHRASE, nullable = false, length = 500)
     private String rewritePhrase;
 
-    @Column(name = DiaryFeedbackTableConstants.COLUMN_EXPLANATION, nullable = false)
+    @Column(name = DiaryFeedbackTableConstants.COLUMN_EXPLANATION, nullable = false, length = 500)
     private String explanation;
 
     @Column(name = DiaryFeedbackTableConstants.COLUMN_VERSION, nullable = false)
