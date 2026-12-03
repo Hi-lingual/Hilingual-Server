@@ -54,7 +54,7 @@ public class OpenAIService {
         try {
             return objectMapper.readValue(contentJson, GptFeedbackResponse.class);
         } catch (Exception e) {
-            log.warn("서버에서 GPT 응답 파싱에 실패했습니다. contentJson={}, error={}", contentJson, e.getMessage(), e);
+            log.warn("[GPT] 응답 파싱 실패 contentLength={}, error={}", contentJson.length(), e.getMessage());
             throw new GptResponseParsingException(OpenAIErrorCode.GPT_RESPONSE_PARSING_ERROR);
         }
     }
