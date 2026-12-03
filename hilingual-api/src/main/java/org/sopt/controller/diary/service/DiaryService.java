@@ -7,6 +7,7 @@ import org.sopt.aws.s3.service.S3Service;
 import org.sopt.controller.diary.dto.CreateDiaryReq;
 import org.sopt.controller.diary.dto.DiaryRes;
 import org.sopt.controller.diary.exception.DiaryApiErrorCode;
+import org.sopt.controller.diary.exception.DiaryFeedbackFailedException;
 import org.sopt.controller.diary.exception.DiaryImagePurposeMismatchException;
 import org.sopt.controller.diary.exception.DiaryRecoveryRequiredException;
 import org.sopt.controller.diaryfeedback.service.DiaryFeedbackService;
@@ -21,6 +22,9 @@ import org.sopt.feedalarm.facade.FeedAlarmFacade;
 import org.sopt.likeddiary.facade.LikedDiaryFacade;
 import org.sopt.openai.OpenAIService;
 import org.sopt.openai.dto.res.GptFeedbackResponse;
+import org.sopt.openai.exception.GptResponseParsingException;
+import org.sopt.openai.exception.GptServerInvalidResponseException;
+import org.sopt.openai.exception.OpenAIErrorCode;
 import org.sopt.recommend.domain.Recommend;
 import org.sopt.recoveryticket.domain.RecoveryTicket;
 import org.sopt.recoveryticket.facade.RecoveryTicketFacade;
@@ -43,6 +47,8 @@ import java.util.List;
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 public class DiaryService {
+
+    private static final int MAX_FEEDBACK_SENTENCE_LENGTH = 500;
 
     private final UserFacade userFacade;
     private final DiaryFacade diaryFacade;
@@ -106,9 +112,15 @@ public class DiaryService {
             validateNotDeletedDate(userId, writtenDate);
         }
 
+        validateImagePurpose(imageRef);
+        validateNoNullCharacter(originalText);
+
+        GptFeedbackResponse ai = requestFeedback(originalText);
+        validateFeedbackLength(ai.feedbackList());
+
+        // AI 응답과 검증이 끝난 뒤 이미지 이동 (실패 후 재요청 시 tmp 이미지 유실 방지)
         String fileKey = bindDiaryImageIfPresent(userId, writtenDate, imageRef);
 
-        var ai = openAiService.getDiaryFeedback(DiaryFeedbackPrompt.PROMPT, originalText);
         Diary diary = diaryFacade.saveDiary(
                 user,
                 originalText,
@@ -130,15 +142,55 @@ public class DiaryService {
             throw new DiaryRecoveryRequiredException(DiaryApiErrorCode.RECOVERY_REQUIRED);
         }
     }
+    private void validateImagePurpose(CreateDiaryReq.ImageRef imageRef) {
+        if (imageRef != null && imageRef.purpose() != Purpose.DIARY_IMAGE) {
+            throw new DiaryImagePurposeMismatchException(DiaryApiErrorCode.IMAGE_PURPOSE_INVALID);
+        }
+    }
 
     private String bindDiaryImageIfPresent(Long userId, LocalDate writtenDate, CreateDiaryReq.ImageRef imageRef) {
         if (imageRef == null) return null;
-        if (imageRef.purpose() != Purpose.DIARY_IMAGE) {
-            throw new DiaryImagePurposeMismatchException(DiaryApiErrorCode.IMAGE_PURPOSE_INVALID);
-        }
         return s3Service.bindDiaryImage(userId, imageRef.fileKey(), writtenDate);
     }
 
+    // PostgreSQL은 NUL 문자를 저장할 수 없어 재요청해도 실패하므로 AI 호출 전에 차단
+    private void validateNoNullCharacter(String originalText) {
+        if (originalText.indexOf('\u0000') >= 0) {
+            throw new DiaryFeedbackFailedException(DiaryApiErrorCode.INVALID_CHARACTER);
+        }
+    }
+
+    private GptFeedbackResponse requestFeedback(String originalText) {
+        try {
+            return openAiService.getDiaryFeedback(DiaryFeedbackPrompt.PROMPT, originalText);
+        } catch (GptResponseParsingException e) {
+            if (containsQuote(originalText)) {
+                throw new DiaryFeedbackFailedException(DiaryApiErrorCode.INVALID_CHARACTER);
+            }
+            throw e;
+        }
+    }
+
+    private boolean containsQuote(String text) {
+        return text.indexOf('"') >= 0 || text.indexOf('\u201C') >= 0 || text.indexOf('\u201D') >= 0;
+    }
+
+    // DB 저장 전에 길이를 검사해 원인별 코드를 반환하고, 이미지 이동 전에 실패하도록 함
+    private void validateFeedbackLength(List<GptFeedbackResponse.Feedback> feedbackList) {
+        for (GptFeedbackResponse.Feedback feedback : feedbackList) {
+            if (exceedsMaxLength(feedback.original()) || exceedsMaxLength(feedback.rewrite())) {
+                throw new DiaryFeedbackFailedException(DiaryApiErrorCode.FEEDBACK_SENTENCE_TOO_LONG);
+            }
+            // 설명이 긴 건 유저가 해결할 수 없어 '다시 요청하기'로 처리
+            if (exceedsMaxLength(feedback.explain())) {
+                throw new GptServerInvalidResponseException(OpenAIErrorCode.GPT_SERVER_INVALID_RESPONSE);
+            }
+        }
+    }
+
+    private boolean exceedsMaxLength(String text) {
+        return text != null && text.length() > MAX_FEEDBACK_SENTENCE_LENGTH;
+    }
 
     private void saveFeedbacks(Diary diary, List<GptFeedbackResponse.Feedback> feedbackList) {
         feedbackList.stream()

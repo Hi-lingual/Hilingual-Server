@@ -36,6 +36,10 @@ public class OpenAIService {
                 response.usage() == null ? null : response.usage().completionTokens(),
                 originalText.length());
 
+        if ("length".equals(response.choices().get(0).finishReason())) {
+            throw new GptServerInvalidResponseException(OpenAIErrorCode.GPT_SERVER_INVALID_RESPONSE);
+        }
+
         if (contentJson == null) {
             throw new GptServerEmptyContentException(OpenAIErrorCode.GPT_SERVER_EMPTY_CONTENT);
         }
