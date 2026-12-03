@@ -30,6 +30,12 @@ public class OpenAIService {
         }
 
         String contentJson = response.choices().get(0).message().content();
+
+        log.info("[GPT] finishReason={}, completionTokens={}, originalLength={}",
+                response.choices().get(0).finishReason(),
+                response.usage() == null ? null : response.usage().completionTokens(),
+                originalText.length());
+
         if (contentJson == null) {
             throw new GptServerEmptyContentException(OpenAIErrorCode.GPT_SERVER_EMPTY_CONTENT);
         }
