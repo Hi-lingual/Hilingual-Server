@@ -41,7 +41,7 @@ public class Diary extends BaseTimeEntity {
     @Column(name = COLUMN_ORIGINAL_TEXT, nullable = false, length = 1000)
     private String originalText;
 
-    @Column(name = COLUMN_REWRITE_TEXT, nullable = false, length = 1500)
+    @Column(name = COLUMN_REWRITE_TEXT, nullable = false, length = 3000)
     private String rewriteText;
 
     @Column(name = COLUMN_IMAGE_URL)
