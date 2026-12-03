@@ -30,7 +30,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HilingualBaseException.class)
     public ResponseEntity<BaseResponseDto<Void>> handleHilingualBaseException(HilingualBaseException e) {
-        log.error("[HilingualBaseException] message: {}", e.getMessage(), e);
+        log.error("[HilingualBaseException] code={}, message={}", e.getErrorCode().getCode(), e.getMessage(), e);
 
         return ResponseEntity
                 .status(e.getStatus())

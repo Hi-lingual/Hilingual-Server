@@ -7,6 +7,7 @@ public class AuthConstants {
     public static final String ANONYMOUS_USER = "anonymousUser";
     public static final String CHARACTER_TYPE = "utf-8";
     public static final String CONTENT_TYPE = "application/json";
+    public static final String MDC_USER_ID = "userId";
 
     // AuthConstant
     public static final String[] AUTH_WHITE_LIST = {

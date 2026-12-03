@@ -63,6 +63,8 @@ spring:
 logging:
   file:
     name: /home/ubuntu/logs/app.log
+  pattern:
+    level: "%5p [userId=%X{userId:-}]"
 
 jwt:
   secret-key: ${SECRET_KEY}
