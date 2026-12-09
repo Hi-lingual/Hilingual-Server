@@ -6,6 +6,7 @@ import org.sopt.voca.dto.VocaListRes;
 import org.sopt.voca.repository.VocaRepository;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,5 +38,9 @@ public class VocaRetriever {
 
     public Optional<Voca> findOptionalByUserIdAndRecommendId(final Long userId, final Long recommendId) {
         return vocaRepository.findByUserIdAndRecommendId(userId, recommendId);
+    }
+
+    public long countSavedBetween(final Long userId, final LocalDateTime start, final LocalDateTime end) {
+        return vocaRepository.countByUserIdAndCreatedAtRange(userId, start, end);
     }
 }
