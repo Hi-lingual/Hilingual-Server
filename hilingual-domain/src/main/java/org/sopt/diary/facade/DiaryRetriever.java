@@ -58,4 +58,8 @@ public class DiaryRetriever {
             final List<Long> userIds, final LocalDate startDate, final LocalDate endDate) {
         return diaryRepository.findSharedByUserIdsAndDateRange(userIds, startDate, endDate);
     }
+
+    public List<Diary> findDiariesByDateRange(final Long userId, final LocalDate startDate, final LocalDate endDate) {
+        return diaryRepository.findDiariesByUserIdAndDateRange(userId, startDate, endDate);
+    }
 }

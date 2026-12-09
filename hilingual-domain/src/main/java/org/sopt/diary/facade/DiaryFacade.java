@@ -115,6 +115,11 @@ public class DiaryFacade {
         diaryUpdater.markAdWatched(diary);
     }
 
+    // 작성일(writtenDate)이 기간 안에 있는 일기 조회 (양 끝 포함)
+    public List<Diary> getDiariesByDateRange(final Long userId, final LocalDate startDate, final LocalDate endDate) {
+        return diaryRetriever.findDiariesByDateRange(userId, startDate, endDate);
+    }
+
     public List<Diary> getSharedDiaries(
             final List<Long> userIds, final LocalDate startDate, final LocalDate endDate) {
         return diaryRetriever.findSharedByUserIdsAndDateRange(userIds, startDate, endDate);
