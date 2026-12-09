@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -64,4 +65,15 @@ public interface VocaRepository extends JpaRepository<Voca, Long> {
     List<Voca> findAllByUserIdAndRecommendIdIn(Long userId, Collection<Long> recommendIds);
 
     void deleteAllByUserId(Long userId);
+
+    // 기간 내 저장했고 지금도 단어장에 남아 있는 표현 수 (createdAt은 UTC 기준, [start, end))
+    @Query("""
+        SELECT COUNT(v) FROM Voca v
+        WHERE v.user.id = :userId
+          AND v.createdAt >= :start
+          AND v.createdAt < :end
+    """)
+    long countByUserIdAndCreatedAtRange(@Param("userId") Long userId,
+                                        @Param("start") LocalDateTime start,
+                                        @Param("end") LocalDateTime end);
 }
