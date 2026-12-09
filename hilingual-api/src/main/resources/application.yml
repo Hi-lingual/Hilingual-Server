@@ -105,6 +105,11 @@ firebase:
   enabled: ${FIREBASE_ENABLED:true}
   service-account-path: ${FIREBASE_SERVICE_ACCOUNT_PATH:}
 
+# 2026 연말결산 노출 기간 [open-at, close-at). QA 서버는 .env에서 기간을 바꿔서 엶
+wrap-up:
+  open-at: ${WRAP_UP_OPEN_AT:2026-12-15T00:00:00+09:00}
+  close-at: ${WRAP_UP_CLOSE_AT:2027-01-16T00:00:00+09:00}
+
 ---
 
 spring:
