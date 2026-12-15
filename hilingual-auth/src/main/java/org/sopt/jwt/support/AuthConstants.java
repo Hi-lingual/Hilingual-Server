@@ -20,7 +20,8 @@ public class AuthConstants {
             "/api/v1/users/profile/check",
             "/api/v1/admin/notices",
             "/api/v1/admin/notices/{noticeId}/delivery",
-            "/api/v1/widget/topic"
+            "/api/v1/widget/topic",
+            "/admin/apple-migration"
     };
 
     private AuthConstants() {
