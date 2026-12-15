@@ -9,12 +9,12 @@ import io.jsonwebtoken.Jwts;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.sopt.alarmpreference.facade.AlarmPreferenceFacade;
-import org.sopt.block.facade.BlockFacade;
 import org.sopt.context.TimezoneContextHolder;
-import org.sopt.controller.auth.util.ApplePublicKeyList;
+import org.sopt.controller.applemigration.util.AppleSubWriter;
 import org.sopt.controller.auth.dto.SocialLoginReq;
 import org.sopt.controller.auth.dto.SocialLoginRes;
 import org.sopt.controller.auth.exception.*;
+import org.sopt.controller.auth.util.ApplePublicKeyList;
 import org.sopt.controller.auth.util.GoogleOAuth2UserInfo;
 import org.sopt.controller.auth.util.MyKeyLocator;
 import org.sopt.controller.token.TokenService;
@@ -24,27 +24,27 @@ import org.sopt.diary.facade.DiaryFacade;
 import org.sopt.exception.AuthErrorCode;
 import org.sopt.exception.UnAuthorizedException;
 import org.sopt.exception.code.GlobalErrorCode;
-import org.sopt.feedalarm.facade.FeedAlarmFacade;
-import org.sopt.follow.facade.FollowFacade;
-import org.sopt.type.UserRole;
 import org.sopt.jwt.auth.domain.type.AuthProvider;
 import org.sopt.likeddiary.facade.LikedDiaryFacade;
+import org.sopt.type.UserRole;
 import org.sopt.user.domain.User;
 import org.sopt.user.facade.UserFacade;
+import org.sopt.user.repository.UserRepository;
 import org.sopt.user.type.RegisterStatus;
 import org.sopt.user.util.ExternalIdGenerator;
-import org.sopt.usercalendar.facade.UserCalendarFacade;
 import org.sopt.userprofile.facade.UserProfileFacade;
-import org.sopt.voca.facade.VocaFacade;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.reactive.function.client.WebClient;
+
 import java.io.IOException;
 import java.security.GeneralSecurityException;
-import java.util.*;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -58,6 +58,10 @@ public class AuthService {
     private final AlarmPreferenceFacade alarmPreferenceFacade;
     private final UserProfileFacade userProfileFacade;
     private final DeviceFacade deviceFacade;
+
+    // TODO 이전 후 삭제
+    private final UserRepository userRepository;
+    AppleSubWriter appleSubWriter;
 
     private static final Integer PROVIDER_TOKEN_MIN_LENGTH = 101;
 
@@ -79,7 +83,9 @@ public class AuthService {
         }
 
         if (req.provider() == AuthProvider.APPLE) {
-            return appleLogin(providerToken, req);
+            // TODO 계정 이전 후 애플 로그인 정상화
+            // return appleLogin(providerToken, req);
+            throw new AppleServerErrorException(AuthApiErrorCode.AUTH_APPLE_SERVER_ERROR);
         }
 
         throw new InvalidProviderException(AuthApiErrorCode.INVALID_PROVIDER);
@@ -146,8 +152,18 @@ public class AuthService {
         }
 
         String providerId = claims.getSubject();
+        relinkAppleUser(providerId, claims.get("transfer_sub", String.class));
         return findUserAndIssueToken(providerId, req);
     }
+
+    // 배치에서 누락/실패한 유저가 로그인할 시 새 계정이 생기기 전에 기존 계정에 연결
+    private void relinkAppleUser(String newSub, String transferSub) {
+        if (transferSub == null) return;
+        if (userRepository.existsByProviderAndProviderId("APPLE", newSub)) return;
+        userRepository.findByProviderAndAppleTransferSub("APPLE", transferSub)
+                .ifPresent(user -> appleSubWriter.migrate(user.getId(), newSub));
+    }
+
 
     private SocialLoginRes findUserAndIssueToken(String providerId, SocialLoginReq req) {
         User user;
