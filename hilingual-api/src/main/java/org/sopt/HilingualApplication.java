@@ -3,11 +3,12 @@ package org.sopt;
 import io.github.cdimascio.dotenv.Dotenv;
 import jakarta.annotation.PostConstruct;
 import org.sopt.aws.config.AWSProperties;
+import org.sopt.controller.applemigration.util.AppleProperties;
+import org.sopt.jwt.auth.domain.TokenRepository;
 import org.sopt.openai.OpenAIProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.sopt.jwt.auth.domain.TokenRepository;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
@@ -28,7 +29,7 @@ import java.util.TimeZone;
         )
 )
 @EnableRedisRepositories(basePackages = "org.sopt.jwt.auth.domain")
-@EnableConfigurationProperties({AWSProperties.class, OpenAIProperties.class})
+@EnableConfigurationProperties({AWSProperties.class, OpenAIProperties.class, AppleProperties.class})
 public class HilingualApplication {
     @PostConstruct
     public void init() {
