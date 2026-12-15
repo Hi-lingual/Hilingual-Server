@@ -3,14 +3,16 @@ package org.sopt.user.domain;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.ColumnDefault;
+import org.hibernate.annotations.DynamicUpdate;
 import org.sopt.common.config.BaseTimeEntity;
-import org.sopt.type.UserRole;
 import org.sopt.noticedelivery.domain.NoticeDelivery;
+import org.sopt.type.UserRole;
 import org.sopt.user.type.RegisterStatus;
 import org.sopt.user.type.RegisterStatusConverter;
 import org.sopt.userprofile.domain.UserProfile;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,6 +30,7 @@ import static org.sopt.user.domain.UserTableConstants.*;
 @Getter
 @Setter
 @Builder
+@DynamicUpdate
 public class User extends BaseTimeEntity {
 
     @Id
@@ -73,6 +76,36 @@ public class User extends BaseTimeEntity {
 
     @Column(name = UserTableConstants.COLUMN_NOTIFY_STATUS, nullable = false)
     private Boolean notifyStatus = false;
+
+    // ---------- Apple 계정 이전용 필드 추가
+    @Column(name = "apple_transfer_sub")
+    private String appleTransferSub;
+
+    @Column(name = "apple_sub_legacy")
+    private String appleSubLegacy;
+
+    @Column(name = "apple_migrated_at")
+    private LocalDateTime appleMigratedAt;
+
+    public void assignAppleTransferSub(String transferSub) {
+        requireApple();
+        this.appleTransferSub = transferSub;
+    }
+
+    public void migrateAppleSub(String newSub) {
+        requireApple();
+        if (appleMigratedAt != null) return;          // 재실행해도 legacy 보존
+        this.appleSubLegacy = this.providerId;
+        this.providerId = newSub;                     // externalId는 그대로
+        this.appleMigratedAt = LocalDateTime.now(ZoneOffset.UTC);
+    }
+
+    private void requireApple() {
+        if (!"APPLE".equals(provider)) {
+            throw new IllegalStateException("Apple 유저가 아님: userId=" + id);
+        }
+    }
+    // -------------------------------------
 
     public void updateRegisterStatus(final RegisterStatus registerStatus) {
         this.registerStatus = registerStatus;
