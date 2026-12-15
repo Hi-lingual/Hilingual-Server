@@ -58,6 +58,17 @@ apple:
     key-id: ${APPLE_KEY_ID}
     team-id: ${APPLE_TEAM_ID}
     private-key-value: ${APPLE_PRIVATE_KEY}
+  client-id: ${APPLE_CLIENT_ID}              # iOS 번들 ID
+  migration: # TODO 이전 후 삭제
+    client-id: ${apple.client-id}
+    team-a:
+      team-id: ${APPLE_A_TEAM_ID:}
+      key-id: ${APPLE_A_KEY_ID:}
+      private-key: ${APPLE_A_PRIVATE_KEY:}
+    team-b:
+      team-id: ${APPLE_B_TEAM_ID:}
+      key-id: ${APPLE_B_KEY_ID:}
+      private-key: ${APPLE_B_PRIVATE_KEY:}
 
 logging:
   file:
@@ -100,8 +111,8 @@ openai:
   api-key: ${OPENAI_API_KEY}
 
 firebase:
-  enabled: true
-  service-account-path: /Users/choyeongju/Downloads/firebase-service-account.json
+  enabled: false
+  service-account-path: C:/Users/hajie/Downloads/hilingual_fcm.json
 
 ---
 
