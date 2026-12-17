@@ -19,26 +19,21 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class UserProfileUpdaterTest {
 
-    @Mock
-    private UserCalendarFacade userCalendarFacade;
-
-    @Mock
-    private UserProfileRepository userProfileRepository;
-
-    @Mock
-    private UserProfileRetriever userProfileRetriever;
-
-    @InjectMocks
-    private UserProfileUpdater userProfileUpdater;
-
     private static final Long USER_ID = 1L;
     private static final ZoneId ZONE = ZoneId.of("Asia/Seoul");
-
+    @Mock
+    private UserCalendarFacade userCalendarFacade;
+    @Mock
+    private UserProfileRepository userProfileRepository;
+    @Mock
+    private UserProfileRetriever userProfileRetriever;
+    @InjectMocks
+    private UserProfileUpdater userProfileUpdater;
     private LocalDate today;
     private UserProfile profile;
     private Map<LocalDate, WriteStatus> calendar;

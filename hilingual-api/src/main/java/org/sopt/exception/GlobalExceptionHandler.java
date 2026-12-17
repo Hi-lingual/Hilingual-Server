@@ -3,8 +3,8 @@ package org.sopt.exception;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.sopt.controller.admin.exception.AdminApiErrorCode;
-import org.sopt.exception.base.HilingualBaseException;
 import org.sopt.dto.BaseResponseDto;
+import org.sopt.exception.base.HilingualBaseException;
 import org.sopt.exception.code.ErrorCode;
 import org.sopt.exception.code.GlobalErrorCode;
 import org.springframework.http.HttpStatus;
@@ -19,7 +19,6 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.NoHandlerFoundException;
-
 
 import java.util.HashMap;
 import java.util.Map;

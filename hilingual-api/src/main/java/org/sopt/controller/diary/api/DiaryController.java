@@ -6,16 +6,15 @@ import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.sopt.annotation.UserTimezone;
 import org.sopt.controller.diary.dto.CreateDiaryReq;
-import org.sopt.diaryfeedback.diff.dto.DiaryDetailsRes;
 import org.sopt.controller.diary.dto.DiaryRes;
 import org.sopt.controller.diary.service.DiaryService;
+import org.sopt.diaryfeedback.diff.dto.DiaryDetailsRes;
 import org.sopt.jwt.annotation.UserId;
 import org.sopt.web.UserZone;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.time.ZoneId;
 
 @RestController
 @RequiredArgsConstructor

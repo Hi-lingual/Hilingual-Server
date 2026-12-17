@@ -12,8 +12,6 @@ public record GptRequest(
         @JsonProperty("max_completion_tokens") int maxTokens,
         @JsonProperty("response_format") ResponseFormat responseFormat
 ) {
-    public record ResponseFormat(String type) {}
-
     public static GptRequest of(String prompt, String originalText) {
         return new GptRequest(
                 OpenAIConstant.MODEL,
@@ -26,4 +24,6 @@ public record GptRequest(
                 new ResponseFormat("json_object")
         );
     }
+
+    public record ResponseFormat(String type) {}
 }

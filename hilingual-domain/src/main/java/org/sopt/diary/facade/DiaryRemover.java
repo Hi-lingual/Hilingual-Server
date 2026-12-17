@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import org.sopt.diary.domain.Diary;
 import org.sopt.diary.repository.DiaryRepository;
 import org.sopt.diaryfeedback.repository.DiaryFeedbackRepository;
-import org.sopt.recommend.facade.RecommendFacade;
 import org.sopt.recommend.repository.RecommendRepository;
 import org.springframework.stereotype.Component;
 

@@ -30,38 +30,27 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class WrapUpServiceTest {
 
+    private static final Long USER_ID = 1L;
     @Mock
     private UserFacade userFacade;
-
     @Mock
     private DiaryFacade diaryFacade;
-
     @Mock
     private VocaFacade vocaFacade;
-
     @Mock
     private TimeCapsuleFacade timeCapsuleFacade;
-
     @Mock
     private S3Service s3Service;
-
     @Mock
     private WrapUpPeriodValidator wrapUpPeriodValidator;
-
     @InjectMocks
     private WrapUpService wrapUpService;
-
-    private static final Long USER_ID = 1L;
-
     private User user;
 
     @BeforeEach

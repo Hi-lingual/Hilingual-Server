@@ -36,17 +36,19 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class DiaryServiceTest {
 
+    private static final Long USER_ID = 1L;
+    private static final Long DIARY_ID = 100L;
+    private static final ZoneId ZONE = ZoneId.of("Asia/Seoul");
+    private static final LocalDate WRITTEN_DATE = LocalDate.of(2026, 11, 30);
+    private static final String TEXT = "I went to the park today.";
+    private static final String IMAGE_KEY = "dev/users/1/images/diaries/2026-11-30/a.png";
     @Mock
     private UserFacade userFacade;
     @Mock
@@ -71,17 +73,8 @@ class DiaryServiceTest {
     private FeedAlarmFacade feedAlarmFacade;
     @Mock
     private S3Service s3Service;
-
     @InjectMocks
     private DiaryService diaryService;
-
-    private static final Long USER_ID = 1L;
-    private static final Long DIARY_ID = 100L;
-    private static final ZoneId ZONE = ZoneId.of("Asia/Seoul");
-    private static final LocalDate WRITTEN_DATE = LocalDate.of(2026, 11, 30);
-    private static final String TEXT = "I went to the park today.";
-    private static final String IMAGE_KEY = "dev/users/1/images/diaries/2026-11-30/a.png";
-
     private User user;
 
     @BeforeEach

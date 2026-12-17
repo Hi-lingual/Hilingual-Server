@@ -31,24 +31,18 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class RecoveryTicketServiceTest {
 
-    @Mock
-    private UserFacade userFacade;
-
-    @Mock
-    private DiaryFacade diaryFacade;
-
-    @Mock
-    private RecoveryTicketFacade recoveryTicketFacade;
-
-    @Mock
-    private UserCalendarFacade userCalendarFacade;
-
-    @InjectMocks
-    private RecoveryTicketService recoveryTicketService;
-
     private static final Long USER_ID = 1L;
     private static final ZoneId ZONE = ZoneId.of("Asia/Seoul");
-
+    @Mock
+    private UserFacade userFacade;
+    @Mock
+    private DiaryFacade diaryFacade;
+    @Mock
+    private RecoveryTicketFacade recoveryTicketFacade;
+    @Mock
+    private UserCalendarFacade userCalendarFacade;
+    @InjectMocks
+    private RecoveryTicketService recoveryTicketService;
     private LocalDate today;
     private UserProfile profile;
     private User user;

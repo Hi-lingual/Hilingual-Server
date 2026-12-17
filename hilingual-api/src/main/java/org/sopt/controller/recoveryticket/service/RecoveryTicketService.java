@@ -2,10 +2,10 @@ package org.sopt.controller.recoveryticket.service;
 
 import lombok.RequiredArgsConstructor;
 import org.sopt.controller.recoveryticket.dto.RecoveryTicketUsedRes;
+import org.sopt.controller.recoveryticket.exception.InvalidRecoveryTargetDateException;
 import org.sopt.controller.recoveryticket.exception.NoRecoveryChancesLeftException;
 import org.sopt.controller.recoveryticket.exception.RecoveryTicketAlreadyIssuedException;
 import org.sopt.controller.recoveryticket.exception.RecoveryTicketApiErrorCode;
-import org.sopt.controller.recoveryticket.exception.InvalidRecoveryTargetDateException;
 import org.sopt.diary.facade.DiaryFacade;
 import org.sopt.recoveryticket.domain.RecoveryTicket;
 import org.sopt.recoveryticket.facade.RecoveryTicketFacade;
