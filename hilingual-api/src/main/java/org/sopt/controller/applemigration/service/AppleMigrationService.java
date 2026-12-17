@@ -8,11 +8,11 @@ import org.sopt.controller.applemigration.util.AppleSubWriter;
 import org.sopt.user.domain.User;
 import org.sopt.user.repository.UserRepository;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.awt.print.Pageable;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -105,7 +105,7 @@ public class AppleMigrationService {
             long lastId = 0;
 
             while (true) {
-                List<User> page = finder.apply(lastId, (Pageable) PageRequest.of(0, PAGE_SIZE));
+                List<User> page = finder.apply(lastId, PageRequest.of(0, PAGE_SIZE));
                 if (page.isEmpty()) break;
 
                 for (User user : page) {
@@ -188,7 +188,7 @@ public class AppleMigrationService {
             String token = null;
             Instant issued = Instant.EPOCH;
             List<User> page;
-            while (!(page = finder.apply(lastId, (Pageable) PageRequest.of(0, 200))).isEmpty()) {
+            while (!(page = finder.apply(lastId, PageRequest.of(0, 200))).isEmpty()) {
                 for (User user : page) {
                     lastId = user.getId();            // 실패해도 다음으로. 재실행하면 남은 유저만 처리
                     try {
