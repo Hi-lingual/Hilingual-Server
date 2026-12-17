@@ -10,7 +10,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.sopt.alarmpreference.facade.AlarmPreferenceFacade;
 import org.sopt.context.TimezoneContextHolder;
-import org.sopt.controller.applemigration.util.AppleSubWriter;
 import org.sopt.controller.auth.dto.SocialLoginReq;
 import org.sopt.controller.auth.dto.SocialLoginRes;
 import org.sopt.controller.auth.exception.*;
@@ -29,7 +28,6 @@ import org.sopt.likeddiary.facade.LikedDiaryFacade;
 import org.sopt.type.UserRole;
 import org.sopt.user.domain.User;
 import org.sopt.user.facade.UserFacade;
-import org.sopt.user.repository.UserRepository;
 import org.sopt.user.type.RegisterStatus;
 import org.sopt.user.util.ExternalIdGenerator;
 import org.sopt.userprofile.facade.UserProfileFacade;
@@ -60,10 +58,6 @@ public class AuthService {
     private final UserProfileFacade userProfileFacade;
     private final DeviceFacade deviceFacade;
 
-    // TODO 이전 후 삭제
-    private final UserRepository userRepository;
-    AppleSubWriter appleSubWriter;
-
     private static final Integer PROVIDER_TOKEN_MIN_LENGTH = 101;
 
     @Value("${spring.security.oauth2.client.registration.google.client-id}")
@@ -84,9 +78,7 @@ public class AuthService {
         }
 
         if (req.provider() == AuthProvider.APPLE) {
-            // TODO 계정 이전 후 애플 로그인 정상화
-            // return appleLogin(providerToken, req);
-            throw new AppleServerErrorException(AuthApiErrorCode.AUTH_APPLE_SERVER_ERROR);
+            return appleLogin(providerToken, req);
         }
 
         throw new InvalidProviderException(AuthApiErrorCode.INVALID_PROVIDER);
@@ -153,16 +145,7 @@ public class AuthService {
         }
 
         String providerId = claims.getSubject();
-        relinkAppleUser(providerId, claims.get("transfer_sub", String.class));
         return findUserAndIssueToken(providerId, req);
-    }
-
-    // 배치에서 누락/실패한 유저가 로그인할 시 새 계정이 생기기 전에 기존 계정에 연결
-    private void relinkAppleUser(String newSub, String transferSub) {
-        if (transferSub == null) return;
-        if (userRepository.existsByProviderAndProviderId("APPLE", newSub)) return;
-        userRepository.findByProviderAndAppleTransferSub("APPLE", transferSub)
-                .ifPresent(user -> appleSubWriter.migrate(user.getId(), newSub));
     }
 
 
