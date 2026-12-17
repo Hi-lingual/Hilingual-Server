@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.sopt.voca.domain.Voca;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
 
@@ -31,4 +32,8 @@ public class VocaFacade {
         vocaRemover.deleteAllByUserId(userId);
     }
 
+    // 기간 내 저장했고 지금도 단어장에 남아 있는 표현 수 (start, end는 UTC 기준, [start, end))
+    public long countSavedBetween(final Long userId, final LocalDateTime start, final LocalDateTime end) {
+        return vocaRetriever.countSavedBetween(userId, start, end);
+    }
 }

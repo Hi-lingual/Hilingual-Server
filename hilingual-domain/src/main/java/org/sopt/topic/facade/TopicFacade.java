@@ -23,7 +23,10 @@ public class TopicFacade {
     public UserCalendarTopicRes findTopicByDate(Long userId, LocalDate date, ZoneId userZone) {
         Optional<UserCalendar> userCalendar = userCalendarFacade.findByUserIdAndDate(userId, date);
         if (userCalendar.isPresent() && userCalendar.get().getStatus() == WriteStatus.DELETED) {
-            return UserCalendarTopicRes.of(" ", " ", -1);
+            // 삭제한 날짜는 기록 살리기로 다시 작성하므로 remainingTime은 -1, 주제는 그대로 반환
+            return topicRetriever.findByDate(date)
+                    .map(topic -> UserCalendarTopicRes.of(topic.getTopicKor(), topic.getTopicEn(), -1))
+                    .orElseGet(() -> UserCalendarTopicRes.of(" ", " ", -1));
         }
 
         final Topic topic = topicRetriever.findByDate(date)

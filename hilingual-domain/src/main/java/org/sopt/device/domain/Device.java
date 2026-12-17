@@ -10,6 +10,7 @@ import org.hibernate.annotations.OnDeleteAction;
 import org.sopt.common.config.BaseTimeEntity;
 import org.sopt.device.domain.type.DeviceType;
 import org.sopt.user.domain.User;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 
@@ -86,9 +87,16 @@ public class Device extends BaseTimeEntity {
 
     // 기존 기기 정보 갱신
     public void updateDeviceInfo(
-            String timezone, String osVersion, String appVersion
+            String timezone, DeviceType deviceType, String osType,
+            String osVersion, String appVersion
     ) {
         this.timezone = timezone;
+        if (deviceType != null) {
+            this.deviceType = deviceType;
+        }
+        if (StringUtils.hasText(osType)) {
+            this.osType = osType;
+        }
         this.osVersion = osVersion;
         this.appVersion = appVersion;
     }

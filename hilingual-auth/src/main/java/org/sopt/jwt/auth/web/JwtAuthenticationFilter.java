@@ -9,10 +9,12 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.sopt.exception.AuthErrorCode;
 import org.sopt.jwt.core.JwtClaimsKeys;
 import org.sopt.jwt.core.JwtTokenProvider;
 import org.sopt.jwt.auth.authentication.UserAuthenticationFactory;
+import org.sopt.jwt.support.AuthConstants;
 import org.springframework.stereotype.Component;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.util.StringUtils;
@@ -85,6 +87,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         } catch (Exception e) {
             request.setAttribute("exception", AuthErrorCode.INVALID_AUTH_HEADER);
             filterChain.doFilter(request, response);
+        } finally {
+            // 스레드 재사용 시 다른 요청 로그에 userId가 남지 않도록 제거
+            MDC.remove(AuthConstants.MDC_USER_ID);
         }
     }
 }
