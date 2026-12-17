@@ -69,6 +69,14 @@ public class DiaryFacade {
         return diarySaver.save(user, originalText, rewriteText, imageUrl, writtenDate, userZone, isRecovery);
     }
 
+    /*
+     * Remover
+     */
+    @Transactional
+    public void deleteDiary(final long diaryId) {
+        Diary diary = diaryRetriever.findById(diaryId);
+        diaryRemover.delete(diary);
+    }
 
     public void deleteAllByUserId(final long userId) {
         diaryRemover.deleteAllByUserId(userId);
@@ -105,6 +113,11 @@ public class DiaryFacade {
     public void markAdWatched(Long userId, Long diaryId) {
         Diary diary = diaryRetriever.findOwnedByIdOrThrow(userId, diaryId);
         diaryUpdater.markAdWatched(diary);
+    }
+
+    // 작성일(writtenDate)이 기간 안에 있는 일기 조회 (양 끝 포함)
+    public List<Diary> getDiariesByDateRange(final Long userId, final LocalDate startDate, final LocalDate endDate) {
+        return diaryRetriever.findDiariesByDateRange(userId, startDate, endDate);
     }
 
     public List<Diary> getSharedDiaries(

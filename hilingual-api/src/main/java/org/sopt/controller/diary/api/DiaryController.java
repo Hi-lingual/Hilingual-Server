@@ -6,16 +6,15 @@ import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.sopt.annotation.UserTimezone;
 import org.sopt.controller.diary.dto.CreateDiaryReq;
-import org.sopt.diaryfeedback.diff.dto.DiaryDetailsRes;
 import org.sopt.controller.diary.dto.DiaryRes;
 import org.sopt.controller.diary.service.DiaryService;
+import org.sopt.diaryfeedback.diff.dto.DiaryDetailsRes;
 import org.sopt.jwt.annotation.UserId;
 import org.sopt.web.UserZone;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.time.ZoneId;
 
 @RestController
 @RequiredArgsConstructor
@@ -83,6 +82,17 @@ public class DiaryController {
             @PathVariable("diaryId") @NotNull @Min(1) Long diaryId
     ){
         diaryService.markAdWatched(userId, diaryId);
+        return ResponseEntity.ok().build();
+    }
+
+    // 일기 삭제 API
+    @DeleteMapping("/{diaryId}")
+    public ResponseEntity<Void> deleteDiary(
+            @UserId Long userId,
+            @UserTimezone UserZone userZone,
+            @PathVariable("diaryId") @NotNull @Min(1) Long diaryId
+    ){
+        diaryService.deleteDiary(userId, diaryId, userZone.zoneId());
         return ResponseEntity.ok().build();
     }
 

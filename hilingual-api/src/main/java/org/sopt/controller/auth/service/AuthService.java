@@ -42,6 +42,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 import java.io.IOException;
 import java.security.GeneralSecurityException;
+import java.time.ZoneId;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -169,7 +170,6 @@ public class AuthService {
         User user;
         Optional<User> optionalUser = userFacade.getByProviderAndProviderId(String.valueOf(req.provider()), providerId);
 
-        String currentZoneId = TimezoneContextHolder.getTimezone().getId();
         // 이미 유저가 존재하는 경우
         if(optionalUser.isPresent()) {
             user = optionalUser.get();
@@ -179,9 +179,15 @@ public class AuthService {
                 user.revertDeleteUser();
             }
 
-            user.setPrimaryTimezone(currentZoneId);
+           TimezoneContextHolder.find().ifPresent(user::updatePrimaryTimezone);
+            user = userFacade.save(user);
 
         } else {
+            String initialZoneId = TimezoneContextHolder.find()
+                    .filter(z -> ZoneId.getAvailableZoneIds().contains(z.getId()))
+                    .orElse(TimezoneContextHolder.DEFAULT_ZONE)
+                    .getId();
+
             user = User.builder()
                     .provider(String.valueOf(req.provider()))
                     .providerId(providerId)
@@ -189,7 +195,7 @@ public class AuthService {
                     .notifyStatus(false)
                     .registerStatus(RegisterStatus.SOCIAL_LOGIN_COMPLETED)
                     .role(UserRole.USER)
-                    .primaryTimezone(currentZoneId)
+                    .primaryTimezone(initialZoneId)
                     .build();
 
             user = userFacade.save(user);
