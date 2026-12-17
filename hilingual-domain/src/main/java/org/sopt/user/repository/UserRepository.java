@@ -3,7 +3,6 @@ package org.sopt.user.repository;
 
 import jakarta.persistence.LockModeType;
 import org.sopt.user.domain.User;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
@@ -37,17 +36,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     // 탈퇴/삭제된 계정 제외 전체 유저 id
     @Query("select u.id from User u where u.isDeleted = false")
     List<Long> findAllActiveUserIds();
-
-    // soft delete 유저도 포함 (재로그인 시 복구되므로)
-    @Query("select u from User u where u.provider = 'APPLE' and u.appleTransferSub is null " +
-            "and u.appleMigratedAt is null and u.id > :lastId order by u.id")
-    List<User> findTransferTargets(@Param("lastId") Long lastId, Pageable pageable);
-
-    @Query("select u from User u where u.provider = 'APPLE' and u.appleTransferSub is not null " +
-            "and u.appleMigratedAt is null and u.id > :lastId order by u.id")
-    List<User> findExchangeTargets(@Param("lastId") Long lastId, Pageable pageable);
-
-    Optional<User> findByProviderAndAppleTransferSub(String provider, String appleTransferSub);
 
     boolean existsByProviderAndProviderId(String provider, String providerId);
 }
