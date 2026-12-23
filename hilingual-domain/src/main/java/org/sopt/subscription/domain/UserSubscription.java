@@ -72,7 +72,11 @@ public class UserSubscription extends BaseTimeEntity {
     }
 
     // RevenueCat 조회 결과로 전체 값을 덮어씀 (부분 갱신하지 않음)
+    // syncedAt은 RevenueCat 응답의 request_date이며, 이미 저장된 결과보다 오래된 결과면 무시함
     public void apply(final SubscriptionSnapshot snapshot, final LocalDateTime syncedAt) {
+        if (lastSyncedAt != null && syncedAt.isBefore(lastSyncedAt)) {
+            return;
+        }
         this.productId = snapshot.productId();
         this.store = snapshot.store();
         this.expiresAt = snapshot.expiresAt();
