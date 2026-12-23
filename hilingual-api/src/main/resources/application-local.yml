@@ -110,6 +110,9 @@ aws-property:
 openai:
   api-key: ${OPENAI_API_KEY}
 
+revenuecat:
+  secret-api-key: ${REVENUECAT_SECRET_API_KEY:}
+
 firebase:
   enabled: false
   service-account-path: C:/Users/hajie/Downloads/hilingual_fcm.json
