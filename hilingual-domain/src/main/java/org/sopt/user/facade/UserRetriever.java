@@ -38,4 +38,8 @@ public class UserRetriever {
     public List<User> findByExternalIdIn(final List<String> externalIds) {
         return userRepository.findByExternalIdIn(externalIds);
     }
+
+    public Optional<User> findByExternalId(final String externalId) {
+        return userRepository.findByExternalId(externalId);
+    }
 }
