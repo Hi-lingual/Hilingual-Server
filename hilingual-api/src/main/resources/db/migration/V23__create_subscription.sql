@@ -26,7 +26,7 @@ create table if not exists subscription_event
     event_id     varchar(100) not null,
     event_type   varchar(50)  not null,
     app_user_id  varchar(100),
-    environment  varchar(20)  not null,
+    environment  varchar(20),
     event_at     timestamptz,
     payload      text         not null,
     status       varchar(20)  not null,

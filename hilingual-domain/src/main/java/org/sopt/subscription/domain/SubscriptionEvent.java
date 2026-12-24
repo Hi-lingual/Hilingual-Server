@@ -39,7 +39,7 @@ public class SubscriptionEvent extends BaseTimeEntity {
     @Column(name = COLUMN_APP_USER_ID, length = APP_USER_ID_MAX_LENGTH)
     private String appUserId;
 
-    @Column(name = COLUMN_ENVIRONMENT, nullable = false, length = ENVIRONMENT_MAX_LENGTH)
+    @Column(name = COLUMN_ENVIRONMENT, length = ENVIRONMENT_MAX_LENGTH)
     private String environment;
 
     @Column(name = COLUMN_EVENT_AT)
@@ -77,5 +77,9 @@ public class SubscriptionEvent extends BaseTimeEntity {
     public void markFailed(final LocalDateTime now) {
         this.status = SubscriptionEventStatus.FAILED;
         this.processedAt = now;
+    }
+
+    public boolean isProcessed() {
+        return status == SubscriptionEventStatus.PROCESSED;
     }
 }
