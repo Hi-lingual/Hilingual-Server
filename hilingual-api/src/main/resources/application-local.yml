@@ -112,6 +112,7 @@ openai:
 
 revenuecat:
   secret-api-key: ${REVENUECAT_SECRET_API_KEY:}
+  webhook-authorization: ${REVENUECAT_WEBHOOK_AUTHORIZATION:}
 
 firebase:
   enabled: false
