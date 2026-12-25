@@ -42,4 +42,9 @@ public class UserFacade {
     public List<User> getByExternalIdIn(final List<String> externalIds) {
         return userRetriever.findByExternalIdIn(externalIds);
     }
+
+    // 탈퇴한 유저의 웹훅도 올 수 있으므로 예외 대신 Optional로 반환함
+    public Optional<User> findByExternalId(final String externalId) {
+        return userRetriever.findByExternalId(externalId);
+    }
 }
