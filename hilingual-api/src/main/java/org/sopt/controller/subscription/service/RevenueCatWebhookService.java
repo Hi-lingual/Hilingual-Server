@@ -52,7 +52,7 @@ public class RevenueCatWebhookService {
             targetIds.forEach(subscriptionSyncService::syncByAppUserId);
             subscriptionEventWriter.markProcessed(received.get());
         } catch (RuntimeException e) {
-            log.warn("[RevenueCat Webhook] 처리 실패 eventId={}, type={}", event.id(), event.type());
+            log.warn("[RevenueCat Webhook] 처리 실패 eventId={}, type={}", event.id(), event.type(), e);
             subscriptionEventWriter.markFailed(received.get());
             throw e;
         }
@@ -102,7 +102,7 @@ public class RevenueCatWebhookService {
         }
     }
 
-    // 익명 ID는 우리 유저와 연결되지 않으므로 제외함
+    // 앱에서 logIn 호출 전에 RevenueCat SDK가 자동 발급하는 임시 ID($RCAnonymousID:...)는 우리 유저와 매칭되지 않으므로 제외함
     private void add(final Set<String> ids, final String value) {
         if (StringUtils.hasText(value) && !value.startsWith(ANONYMOUS_ID_PREFIX)) {
             ids.add(value);
